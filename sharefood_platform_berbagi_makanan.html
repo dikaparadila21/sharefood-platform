@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHAREFOOD – Platform Berbagi Makanan | Project UAS Sistem Informasi</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1B4332',
+              dark: '#122E22',
+              light: '#2D6A4F'
+            },
+            sage: {
+              DEFAULT: '#52796F',
+              soft: '#84A98C',
+              tint: '#E8F0EC'
+            },
+            cream: {
+              DEFAULT: '#F8F5F0',
+              dark: '#EFECE6',
+              light: '#FCFBF9'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8F5F0;
+      color: #1F2937;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -12px rgba(27, 67, 50, 0.14);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F5F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #84A98C;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52796F;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-forest selection:text-white">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-sage-soft/25 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-18 py-3">
+        <!-- Brand Logo -->
+        <button onclick="navigateTo('beranda')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-forest flex items-center justify-center text-white shadow-md group-hover:bg-forest-light transition-colors">
+            <i data-lucide="sprout" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-xl tracking-tight text-forest block leading-none">SHAREFOOD</span>
+            <span class="text-[11px] font-medium text-sage tracking-wider uppercase">Zero Waste • Berbagi Baik</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
+          <button data-nav="beranda" onclick="navigateTo('beranda')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all">Beranda</button>
+          <button data-nav="jelajahi" onclick="navigateTo('jelajahi')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all">Jelajahi Makanan</button>
+          <button data-nav="donasi" onclick="navigateTo('donasi')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all">Donasikan Makanan</button>
+          <button data-nav="permintaan" onclick="navigateTo('permintaan')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all">Permintaan Makanan</button>
+          <button data-nav="rescue" onclick="navigateTo('rescue')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>Food Rescue</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full" id="rescue-badge-nav">2</span>
+          </button>
+          <button data-nav="riwayat" onclick="navigateTo('riwayat')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all">Riwayat</button>
+          <button data-nav="tentang" onclick="navigateTo('tentang')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all">Tentang Kami</button>
+        </nav>
+
+        <!-- Right Utility Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Admin Dashboard Shortcut (Visible if Admin) -->
+          <button id="admin-nav-btn" onclick="navigateTo('admin')" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-900 border border-amber-400/40 hover:bg-amber-500/25 transition-all">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-700"></i>
+            <span class="hidden sm:inline">Admin</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button onclick="toggleNotifDropdown()" class="p-2.5 rounded-xl bg-cream hover:bg-sage-tint text-forest transition-colors relative focus:outline-none" aria-label="Notifikasi">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
+            </button>
+            <!-- Notification Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
+              <div class="px-4 py-3 bg-forest text-white flex justify-between items-center">
+                <span class="font-display font-bold text-sm">Notifikasi Terbaru</span>
+                <button onclick="markAllNotifRead()" class="text-xs text-sage-soft hover:text-white underline">Tandai dibaca</button>
+              </div>
+              <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-gray-100">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile / Login Button -->
+          <div id="auth-area">
+            <!-- Populated dynamically by JS based on logged-in state -->
+          </div>
+
+          <!-- Mobile Hamburger Menu Button -->
+          <button onclick="toggleMobileMenu()" class="xl:hidden p-2.5 rounded-xl bg-cream hover:bg-sage-tint text-forest transition-colors" aria-label="Buka Menu">
+            <i data-lucide="menu" class="w-5 h-5" id="mobile-menu-icon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-gray-100 px-4 pt-2 pb-5 space-y-1 shadow-lg">
+      <button onclick="navigateTo('beranda'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest">Beranda</button>
+      <button onclick="navigateTo('jelajahi'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest">Jelajahi Makanan</button>
+      <button onclick="navigateTo('donasi'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest">Donasikan Makanan</button>
+      <button onclick="navigateTo('permintaan'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest">Permintaan Makanan</button>
+      <button onclick="navigateTo('rescue'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest flex items-center justify-between">
+        <span>Food Rescue</span>
+        <span class="px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded-full">Prioritas</span>
+      </button>
+      <button onclick="navigateTo('riwayat'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest">Riwayat</button>
+      <button onclick="navigateTo('tentang'); toggleMobileMenu()" class="mobile-nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-sage-tint hover:text-forest">Tentang Kami</button>
+      <button id="mobile-admin-btn" onclick="navigateTo('admin'); toggleMobileMenu()" class="hidden w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold text-amber-800 bg-amber-50">Dashboard Admin</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT VIEWS ==================== -->
+  <main class="flex-grow">
+
+    <!-- 1. VIEW: BERANDA -->
+    <section id="view-beranda" class="view-section animate-fade-in">
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-forest via-forest to-forest-dark text-white">
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+          <svg class="w-full h-full" viewBox="0 0 800 600" fill="none">
+            <circle cx="700" cy="100" r="240" fill="#84A98C"/>
+            <circle cx="100" cy="520" r="200" fill="#F8F5F0"/>
+          </svg>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-cream text-xs sm:text-sm font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Platform Berbagi Makanan Gratis #1 Berbasis Komunitas</span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                Berbagi Makanan, <br/>
+                <span class="text-sage-soft">Menebar Kebaikan.</span>
+              </h1>
+              <p class="text-base sm:text-lg text-cream/85 max-w-2xl leading-relaxed">
+                Jangan biarkan makanan layak konsumsi berakhir sia-sia. SHAREFOOD menghubungkan donatur makanan berlebih dengan masyarakat sekitar yang membutuhkan secara cepat, aman, dan transparan.
+              </p>
+              <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+                <button onclick="navigateTo('donasi')" class="px-7 py-4 rounded-2xl bg-cream text-forest font-display font-bold text-base shadow-lg hover:bg-white transition-all flex items-center justify-center gap-2.5">
+                  <i data-lucide="heart-handshake" class="w-5 h-5 text-forest"></i>
+                  <span>Donasikan Sekarang</span>
+                </button>
+                <button onclick="navigateTo('jelajahi')" class="px-7 py-4 rounded-2xl bg-forest-light/60 hover:bg-forest-light text-white border border-white/25 font-display font-semibold text-base transition-all flex items-center justify-center gap-2.5">
+                  <i data-lucide="search" class="w-5 h-5"></i>
+                  <span>Jelajahi Makanan</span>
+                </button>
+              </div>
+              <!-- Trust Badges -->
+              <div class="pt-4 flex flex-wrap items-center gap-6 text-xs sm:text-sm text-cream/80">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Kurasi Kelayakan Konsumsi</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Respon Cepat via WhatsApp</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="leaf" class="w-4 h-4 text-emerald-400"></i>
+                  <span>100% Gratis Tanpa Biaya</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Visual Card -->
+            <div class="lg:col-span-5">
+              <div class="relative bg-white/10 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-white/20 shadow-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80"
+                  alt="Berbagi Paket Makanan Sehat"
+                  onerror="this.src='https://placehold.co/800x600/2D6A4F/FFFFFF?text=Berbagi+Makanan+SHAREFOOD'"
+                  class="w-full h-64 sm:h-80 object-cover rounded-2xl"
+                />
+                <!-- Floating Impact Card -->
+                <div class="mt-4 bg-white text-gray-800 p-4 rounded-2xl shadow-lg flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-sage-tint text-forest flex items-center justify-center">
+                      <i data-lucide="utensils" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs text-gray-500 font-medium">Dampak Hari Ini</p>
+                      <p class="font-display font-bold text-forest text-sm sm:text-base" id="hero-impact-text">+48 Porsi Terselamatkan</p>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Aktif</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics Banner -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-md border border-sage-soft/20 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-sage-tint text-forest flex items-center justify-center shrink-0">
+              <i data-lucide="package-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-display font-extrabold text-forest" id="stat-total-donasi">0</p>
+              <p class="text-xs sm:text-sm text-gray-500 font-medium">Total Donasi Terdaftar</p>
+            </div>
+          </div>
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-md border border-sage-soft/20 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="soup" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-display font-extrabold text-forest" id="stat-porsi-tersalurkan">0</p>
+              <p class="text-xs sm:text-sm text-gray-500 font-medium">Porsi Tersedia & Tersalur</p>
+            </div>
+          </div>
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-md border border-sage-soft/20 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-display font-extrabold text-forest" id="stat-pengguna">0</p>
+              <p class="text-xs sm:text-sm text-gray-500 font-medium">Donatur & Penerima</p>
+            </div>
+          </div>
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-md border border-sage-soft/20 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+              <i data-lucide="recycle" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-display font-extrabold text-forest" id="stat-co2">0 kg</p>
+              <p class="text-xs sm:text-sm text-gray-500 font-medium">Limbah Pangan Dicegah</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Makanan Terbaru -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Siap Diambil Hari Ini</span>
+            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-forest mt-1">Donasi Makanan Terbaru</h2>
+          </div>
+          <button onclick="navigateTo('jelajahi')" class="inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-sage transition-colors">
+            <span>Lihat Semua Makanan</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="home-latest-foods" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Cara Kerja SHAREFOOD -->
+      <div class="bg-white border-y border-sage-soft/20 py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="px-3 py-1 rounded-full bg-sage-tint text-forest text-xs font-bold uppercase tracking-wider">Alur Sistem Sederhana</span>
+            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-forest mt-3">Cara Kerja SHAREFOOD</h2>
+            <p class="text-gray-600 text-sm sm:text-base mt-2">Tiga langkah mudah menghubungkan makanan berlebih kepada mereka yang membutuhkan secara aman.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Step 1 -->
+            <div class="bg-cream p-7 rounded-3xl border border-sage-soft/25 relative">
+              <div class="w-12 h-12 rounded-2xl bg-forest text-white font-display font-extrabold text-lg flex items-center justify-center mb-5 shadow-md">1</div>
+              <h3 class="text-xl font-display font-bold text-forest mb-2">Unggah Makanan Berlebih</h3>
+              <p class="text-gray-600 text-sm leading-relaxed">Donatur mengisi formulir detail makanan, foto kondisi terkini, jumlah porsi, serta batas waktu aman konsumsi dan titik lokasi pengambilan.</p>
+            </div>
+            <!-- Step 2 -->
+            <div class="bg-cream p-7 rounded-3xl border border-sage-soft/25 relative">
+              <div class="w-12 h-12 rounded-2xl bg-sage text-white font-display font-extrabold text-lg flex items-center justify-center mb-5 shadow-md">2</div>
+              <h3 class="text-xl font-display font-bold text-forest mb-2">Ajukan Permintaan / Klaim</h3>
+              <p class="text-gray-600 text-sm leading-relaxed">Penerima manfaat memilih makanan yang tersedia sesuai kebutuhan porsi dan mengajukan klaim langsung melalui sistem atau WhatsApp.</p>
+            </div>
+            <!-- Step 3 -->
+            <div class="bg-cream p-7 rounded-3xl border border-sage-soft/25 relative">
+              <div class="w-12 h-12 rounded-2xl bg-forest-light text-white font-display font-extrabold text-lg flex items-center justify-center mb-5 shadow-md">3</div>
+              <h3 class="text-xl font-display font-bold text-forest mb-2">Serah Terima & Selesai</h3>
+              <p class="text-gray-600 text-sm leading-relaxed">Makanan diambil di lokasi yang disepakati sebelum batas aman konsumsi. Status diperbarui menjadi <strong>Selesai</strong> dan tercatat di riwayat.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VIEW: JELAJAHI MAKANAN -->
+    <section id="view-jelajahi" class="view-section hidden animate-fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-forest">Jelajahi Makanan Gratis</h1>
+            <p class="text-gray-600 text-sm mt-1">Temukan makanan layak konsumsi di sekitar Anda dan ajukan permintaan sesuai kebutuhan.</p>
+          </div>
+          <button onclick="navigateTo('donasi')" class="px-5 py-3 rounded-xl bg-forest text-white font-display font-bold text-sm hover:bg-forest-light transition-all inline-flex items-center gap-2 self-start">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Tambah Donasi Makanan</span>
+          </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-sage-soft/25 mb-8 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Search Input -->
+            <div class="md:col-span-6 relative">
+              <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="search-food-input"
+                oninput="renderExploreFoods()"
+                placeholder="Cari nama makanan, donatur, atau lokasi pengambilan..."
+                class="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm transition-all"
+              />
+            </div>
+            <!-- Status Filter -->
+            <div class="md:col-span-3">
+              <select id="filter-status-select" onchange="renderExploreFoods()" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm font-medium">
+                <option value="Semua">Status: Semua</option>
+                <option value="Tersedia">Tersedia</option>
+                <option value="Dipesan">Dipesan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <!-- Sort Filter -->
+            <div class="md:col-span-3">
+              <select id="sort-food-select" onchange="renderExploreFoods()" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm font-medium">
+                <option value="newest">Urutkan: Terbaru</option>
+                <option value="urgent">Batas Konsumsi Terdekat</option>
+                <option value="portions">Porsi Terbanyak</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1" id="category-pills">
+            <button onclick="setCategoryFilter('Semua')" data-cat="Semua" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-forest text-white whitespace-nowrap transition-all">Semua Kategori</button>
+            <button onclick="setCategoryFilter('Makanan Berat')" data-cat="Makanan Berat" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-cream text-gray-700 hover:bg-sage-tint whitespace-nowrap transition-all">Makanan Berat</button>
+            <button onclick="setCategoryFilter('Roti & Kue')" data-cat="Roti & Kue" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-cream text-gray-700 hover:bg-sage-tint whitespace-nowrap transition-all">Roti & Kue</button>
+            <button onclick="setCategoryFilter('Buah & Sayur')" data-cat="Buah & Sayur" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-cream text-gray-700 hover:bg-sage-tint whitespace-nowrap transition-all">Buah & Sayur</button>
+            <button onclick="setCategoryFilter('Minuman')" data-cat="Minuman" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-cream text-gray-700 hover:bg-sage-tint whitespace-nowrap transition-all">Minuman</button>
+            <button onclick="setCategoryFilter('Bahan Masakan')" data-cat="Bahan Masakan" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-cream text-gray-700 hover:bg-sage-tint whitespace-nowrap transition-all">Bahan Masakan</button>
+          </div>
+        </div>
+
+        <!-- Food Grid -->
+        <div id="explore-food-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VIEW: DONASIKAN MAKANAN -->
+    <section id="view-donasi" class="view-section hidden animate-fade-in">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="mb-8">
+          <span class="px-3 py-1 rounded-full bg-sage-tint text-forest text-xs font-bold uppercase">Formulir Donatur</span>
+          <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-forest mt-2">Donasikan Makanan Berlebih</h1>
+          <p class="text-gray-600 text-sm mt-1">Pastikan makanan dalam kondisi higienis, tertutup rapat, dan masih sangat layak untuk dikonsumsi.</p>
+        </div>
+
+        <form id="donate-form" onsubmit="handleDonateSubmit(event)" novalidate class="bg-white p-6 sm:p-8 rounded-3xl shadow-md border border-sage-soft/25 space-y-6">
+          <!-- Section 1: Info Donatur -->
+          <div class="border-b border-gray-100 pb-6">
+            <h2 class="font-display font-bold text-lg text-forest mb-4 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-5 h-5 text-sage"></i>
+              <span>1. Informasi Donatur</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Nama Donatur / Instansi *</label>
+                <input type="text" id="donatur-nama" required placeholder="Contoh: Budi Santoso / Catering Berkah" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-donatur-nama">Nama donatur wajib diisi.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Nomor WhatsApp Aktif *</label>
+                <input type="tel" id="donatur-wa" required placeholder="Contoh: 081234567890" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-donatur-wa">Masukkan nomor WhatsApp yang valid (10-14 digit angka).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Detail Makanan -->
+          <div class="border-b border-gray-100 pb-6">
+            <h2 class="font-display font-bold text-lg text-forest mb-4 flex items-center gap-2">
+              <i data-lucide="utensils-crossed" class="w-5 h-5 text-sage"></i>
+              <span>2. Detail & Kelayakan Makanan</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Nama Makanan *</label>
+                <input type="text" id="food-nama" required placeholder="Contoh: Nasi Box Ayam Bakar Madu" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-nama">Nama makanan wajib diisi.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Kategori Makanan *</label>
+                <select id="food-kategori" required class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm">
+                  <option value="">-- Pilih Kategori --</option>
+                  <option value="Makanan Berat">Makanan Berat</option>
+                  <option value="Roti & Kue">Roti & Kue</option>
+                  <option value="Buah & Sayur">Buah & Sayur</option>
+                  <option value="Minuman">Minuman</option>
+                  <option value="Bahan Masakan">Bahan Masakan</option>
+                </select>
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-kategori">Pilih kategori makanan.</p>
+              </div>
+
+              <!-- Foto Makanan (Upload + Preset Pilihan Cepat) -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Foto Makanan *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                  <div class="space-y-2">
+                    <input type="file" id="food-foto-file" accept="image/*" onchange="handlePhotoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sage-tint file:text-forest hover:file:bg-sage/20 cursor-pointer" />
+                    <p class="text-[11px] text-gray-500">Atau pilih foto contoh cepat untuk simulasi:</p>
+                    <select id="food-foto-preset" onchange="handlePresetPhotoChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-cream border border-gray-200 text-xs">
+                      <option value="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80">Foto Preset: Nasi Box & Lauk</option>
+                      <option value="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80">Foto Preset: Roti & Pastry</option>
+                      <option value="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80">Foto Preset: Buah-buahan Segar</option>
+                      <option value="https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80">Foto Preset: Sayur & Sup Hangat</option>
+                    </select>
+                  </div>
+                  <div class="h-36 rounded-2xl overflow-hidden border border-gray-200 bg-cream relative">
+                    <img id="donate-photo-preview" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80" alt="Preview Makanan" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[10px] font-semibold">Pratinjau Foto</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Deskripsi Makanan *</label>
+                <textarea id="food-deskripsi" rows="3" required placeholder="Jelaskan komposisi makanan, kemasan (box/plastik), dan kondisi kehalalan..." class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm"></textarea>
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-deskripsi">Deskripsi makanan wajib diisi minimal 10 karakter.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Jumlah Porsi *</label>
+                <input type="number" id="food-porsi" min="1" max="500" required placeholder="Contoh: 15" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-porsi">Jumlah porsi minimal 1.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Tanggal Makanan Dibuat *</label>
+                <input type="date" id="food-tgl-buat" required class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-tgl-buat">Tanggal pembuatan wajib diisi.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Batas Aman Konsumsi *</label>
+                <input type="datetime-local" id="food-batas-aman" required class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-batas-aman">Batas aman konsumsi wajib diisi.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Lokasi Pengambilan *</label>
+                <input type="text" id="food-lokasi" required placeholder="Contoh: Jl. Ahmad Yani No. 45, Pringsewu" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+                <p class="text-red-500 text-xs mt-1 hidden" id="err-food-lokasi">Lokasi pengambilan wajib diisi.</p>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Catatan Tambahan (Opsional)</label>
+                <input type="text" id="food-catatan" placeholder="Contoh: Hubungi via WA 15 menit sebelum tiba, bawa tas belanja sendiri." class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Hygiene Pledge -->
+          <label class="flex items-start gap-3 p-4 rounded-2xl bg-sage-tint/60 cursor-pointer">
+            <input type="checkbox" id="food-pledge" required class="mt-1 w-4 h-4 accent-forest rounded" />
+            <span class="text-xs sm:text-sm text-gray-700">Saya menyatakan bahwa makanan yang didonasikan dimasak/disimpan secara higienis, halal, tidak basi, dan layak dikonsumsi hingga batas waktu yang dicantumkan.</span>
+          </label>
+          <p class="text-red-500 text-xs -mt-4 hidden" id="err-food-pledge">Anda wajib menyetujui pernyataan kelayakan makanan.</p>
+
+          <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+            <button type="button" onclick="navigateTo('jelajahi')" class="px-6 py-3.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-50">Batal</button>
+            <button type="submit" class="px-8 py-3.5 rounded-xl bg-forest text-white font-display font-bold text-sm shadow-lg hover:bg-forest-light transition-all flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Publikasikan Donasi Makanan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. VIEW: PERMINTAAN MAKANAN -->
+    <section id="view-permintaan" class="view-section hidden animate-fade-in">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="mb-8">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase">Formulir Penerima</span>
+          <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-forest mt-2">Ajukan Permintaan Makanan</h1>
+          <p class="text-gray-600 text-sm mt-1">Pilih makanan yang tersedia dan ajukan klaim porsi sesuai kebutuhan Anda atau keluarga.</p>
+        </div>
+
+        <form id="request-form" onsubmit="handleRequestSubmit(event)" novalidate class="bg-white p-6 sm:p-8 rounded-3xl shadow-md border border-sage-soft/25 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Nama Pemohon *</label>
+              <input type="text" id="req-nama" required placeholder="Nama lengkap Anda / Koordinator" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+              <p class="text-red-500 text-xs mt-1 hidden" id="err-req-nama">Nama pemohon wajib diisi.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Nomor WhatsApp *</label>
+              <input type="tel" id="req-wa" required placeholder="Contoh: 085712345678" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+              <p class="text-red-500 text-xs mt-1 hidden" id="err-req-wa">Nomor WhatsApp valid wajib diisi.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Pilihan Makanan Tersedia *</label>
+            <select id="req-food-select" onchange="updateSelectedFoodInfo()" required class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm font-medium">
+              <!-- Populated dynamically with available foods -->
+            </select>
+            <p class="text-red-500 text-xs mt-1 hidden" id="err-req-food">Silakan pilih makanan yang tersedia.</p>
+            <div id="req-food-preview-box" class="hidden mt-3 p-3.5 rounded-xl bg-sage-tint/60 border border-sage-soft/30 text-xs text-forest flex items-center justify-between">
+              <!-- Info porsi & lokasi makanan terpilih -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Jumlah Porsi Dibutuhkan *</label>
+              <input type="number" id="req-porsi" min="1" required placeholder="Contoh: 2" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+              <p class="text-red-500 text-xs mt-1 hidden" id="err-req-porsi">Jumlah porsi tidak valid atau melebihi stok tersedia.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Lokasi Pengambilan / Titik Temu *</label>
+              <input type="text" id="req-lokasi" required placeholder="Konfirmasi titik ambil makanan" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+              <p class="text-red-500 text-xs mt-1 hidden" id="err-req-lokasi">Lokasi pengambilan wajib diisi.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Alasan Permintaan *</label>
+            <textarea id="req-alasan" rows="3" required placeholder="Contoh: Untuk makan siang keluarga / mahasiswa kos / dibagikan ke pekerja harian sekitar." class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm"></textarea>
+            <p class="text-red-500 text-xs mt-1 hidden" id="err-req-alasan">Mohon tuliskan alasan permintaan Anda.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+            <button type="button" onclick="navigateTo('jelajahi')" class="px-6 py-3.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-50">Kembali</button>
+            <button type="submit" class="px-8 py-3.5 rounded-xl bg-forest text-white font-display font-bold text-sm shadow-lg hover:bg-forest-light transition-all flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Kirim Permintaan Makanan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. VIEW: FOOD RESCUE -->
+    <section id="view-rescue" class="view-section hidden animate-fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <!-- Rescue Hero Banner -->
+        <div class="bg-gradient-to-r from-amber-900 via-forest-dark to-forest text-white rounded-3xl p-6 sm:p-10 mb-10 shadow-xl relative overflow-hidden">
+          <div class="max-w-2xl relative z-10 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-bold">
+              <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+              <span>PRIORITAS PENYELAMATAN PANGAN</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-display font-extrabold">Food Rescue Hub</h1>
+            <p class="text-cream/85 text-sm sm:text-base leading-relaxed">
+              Daftar makanan dengan batas aman konsumsi kurang dari 6 jam ke depan. Segera klaim dan selamatkan makanan berkualitas agar tidak terbuang menjadi limbah!
+            </p>
+            <div class="flex flex-wrap gap-4 pt-2">
+              <div class="bg-white/10 px-4 py-2.5 rounded-2xl">
+                <span class="text-xs text-cream/70 block">Makanan Prioritas</span>
+                <span class="font-display font-extrabold text-xl text-amber-300" id="rescue-count-stat">0 Item</span>
+              </div>
+              <div class="bg-white/10 px-4 py-2.5 rounded-2xl">
+                <span class="text-xs text-cream/70 block">Estimasi Emisi CO₂ Dicegah</span>
+                <span class="font-display font-extrabold text-xl text-emerald-300" id="rescue-co2-stat">0 kg CO₂e</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-display font-extrabold text-forest mb-6 flex items-center gap-2">
+          <i data-lucide="flame" class="w-6 h-6 text-amber-600"></i>
+          <span>Segera Diselamatkan Hari Ini</span>
+        </h2>
+
+        <div id="rescue-food-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. VIEW: RIWAYAT -->
+    <section id="view-riwayat" class="view-section hidden animate-fade-in">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-forest">Riwayat Donasi & Permintaan</h1>
+            <p class="text-gray-600 text-sm mt-1">Pantau status penyaluran makanan secara transparan (Tersedia, Dipesan, Selesai).</p>
+          </div>
+          <!-- Tabs -->
+          <div class="inline-flex p-1.5 bg-white rounded-2xl border border-sage-soft/25 shadow-sm">
+            <button onclick="switchHistoryTab('donasi')" id="tab-hist-donasi" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest text-white transition-all">Riwayat Donasi</button>
+            <button onclick="switchHistoryTab('permintaan')" id="tab-hist-permintaan" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-600 hover:text-forest transition-all">Riwayat Permintaan</button>
+          </div>
+        </div>
+
+        <!-- Tab Content: Riwayat Donasi -->
+        <div id="history-donasi-panel" class="space-y-4">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Tab Content: Riwayat Permintaan -->
+        <div id="history-permintaan-panel" class="hidden space-y-4">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. VIEW: TENTANG KAMI -->
+    <section id="view-tentang" class="view-section hidden animate-fade-in">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
+        <div class="text-center max-w-3xl mx-auto space-y-4">
+          <span class="px-3.5 py-1 rounded-full bg-sage-tint text-forest text-xs font-bold uppercase tracking-wider">Project UAS Sistem Informasi</span>
+          <h1 class="text-3xl sm:text-4xl font-display font-extrabold text-forest">Mengubah Makanan Berlebih Menjadi Harapan Baru</h1>
+          <p class="text-gray-600 text-base leading-relaxed">
+            SHAREFOOD dirancang sebagai solusi sistem informasi berbasis web untuk menjembatani kesenjangan distribusi pangan: mengurangi angka <em>food waste</em> rumah tangga, katering, dan UMKM sekaligus membantu masyarakat mendapatkan akses pangan layak secara gratis.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white p-7 rounded-3xl border border-sage-soft/25 shadow-sm space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-forest text-white flex items-center justify-center">
+              <i data-lucide="target" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-forest">Visi & Misi Sosial</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Mendukung pencapaian <strong>SDGs Poin 2 (Zero Hunger)</strong> dan <strong>SDGs Poin 12 (Responsible Consumption & Production)</strong> melalui digitalisasi rantai distribusi makanan berlebih berbasis komunitas lokal.
+            </p>
+          </div>
+          <div class="bg-white p-7 rounded-3xl border border-sage-soft/25 shadow-sm space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-sage text-white flex items-center justify-center">
+              <i data-lucide="layers" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-forest">Arsitektur Sistem Informasi</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Dibangun dengan siklus manajemen status waktu nyata (<strong>Tersedia → Dipesan → Selesai</strong>), validasi kelayakan konsumsi, integrasi komunikasi WhatsApp, serta panel kendali Administrator.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. VIEW: DASHBOARD ADMIN -->
+    <section id="view-admin" class="view-section hidden animate-fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase">Panel Administrator</span>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-forest mt-1">Dashboard Manajemen SHAREFOOD</h1>
+          </div>
+          <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold flex items-center gap-2 self-start">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Reset Data Demo Awal</span>
+          </button>
+        </div>
+
+        <!-- Admin Table: Data Makanan -->
+        <div class="bg-white rounded-3xl shadow-sm border border-sage-soft/25 overflow-hidden mb-10">
+          <div class="px-6 py-4 bg-forest text-white flex justify-between items-center">
+            <h2 class="font-display font-bold text-base">Kelola Data Donasi Makanan</h2>
+            <span class="text-xs text-cream/80" id="admin-food-count">0 Data</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-cream text-gray-600 text-xs uppercase border-b border-gray-200">
+                  <th class="py-3.5 px-4">Makanan</th>
+                  <th class="py-3.5 px-4">Donatur & WA</th>
+                  <th class="py-3.5 px-4">Porsi</th>
+                  <th class="py-3.5 px-4">Lokasi</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-food-tbody" class="divide-y divide-gray-100 text-sm">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Table: Data Pengguna -->
+        <div class="bg-white rounded-3xl shadow-sm border border-sage-soft/25 overflow-hidden">
+          <div class="px-6 py-4 bg-sage text-white flex justify-between items-center">
+            <h2 class="font-display font-bold text-base">Kelola Data Pengguna Terdaftar</h2>
+            <span class="text-xs text-white/90" id="admin-user-count">0 Pengguna</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-cream text-gray-600 text-xs uppercase border-b border-gray-200">
+                  <th class="py-3.5 px-4">Nama Lengkap</th>
+                  <th class="py-3.5 px-4">Email</th>
+                  <th class="py-3.5 px-4">No. WhatsApp</th>
+                  <th class="py-3.5 px-4">Peran (Role)</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-user-tbody" class="divide-y divide-gray-100 text-sm">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-forest-dark text-cream/80 border-t border-white/10 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5 text-white">
+            <div class="w-9 h-9 rounded-xl bg-sage flex items-center justify-center">
+              <i data-lucide="sprout" class="w-5 h-5"></i>
+            </div>
+            <span class="font-display font-extrabold text-xl">SHAREFOOD</span>
+          </div>
+          <p class="text-sm text-cream/75 max-w-md leading-relaxed">
+            Platform berbagi makanan gratis untuk mengurangi limbah makanan dan memperkuat solidaritas sosial. Dikembangkan sebagai Project UAS Program Studi Sistem Informasi.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Navigasi Cepat</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigateTo('beranda')" class="hover:text-white transition-colors">Beranda</button></li>
+            <li><button onclick="navigateTo('jelajahi')" class="hover:text-white transition-colors">Jelajahi Makanan</button></li>
+            <li><button onclick="navigateTo('donasi')" class="hover:text-white transition-colors">Donasikan Makanan</button></li>
+            <li><button onclick="navigateTo('rescue')" class="hover:text-white transition-colors">Food Rescue</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Akun & Sistem</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="openAuthModal('login')" class="hover:text-white transition-colors">Login / Daftar</button></li>
+            <li><button onclick="navigateTo('riwayat')" class="hover:text-white transition-colors">Riwayat Transaksi</button></li>
+            <li><button onclick="loginAsDemoAdmin()" class="hover:text-amber-300 text-amber-200/90 transition-colors">Masuk Mode Admin (Demo)</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-cream/60 gap-2">
+        <p>&copy; 2026 SHAREFOOD – Platform Berbagi Makanan. Project UAS Sistem Informasi.</p>
+        <p>Berbagi Makanan, Menebar Kebaikan.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Detail Makanan -->
+  <div id="food-detail-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in">
+      <div id="food-detail-content">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Login & Daftar -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-fade-in">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-cream hover:bg-gray-200 text-gray-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-forest text-white flex items-center justify-center">
+          <i data-lucide="sprout" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-extrabold text-xl text-forest" id="auth-modal-title">Masuk ke SHAREFOOD</h3>
+          <p class="text-xs text-gray-500">Mulai berbagi dan menyelamatkan makanan</p>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-cream rounded-xl mb-5">
+        <button onclick="switchAuthMode('login')" id="btn-mode-login" class="py-2 rounded-lg text-xs font-bold bg-forest text-white">Masuk (Login)</button>
+        <button onclick="switchAuthMode('register')" id="btn-mode-register" class="py-2 rounded-lg text-xs font-bold text-gray-600">Daftar Baru</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Email</label>
+          <input type="email" id="login-email" required placeholder="nama@email.com" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kata Sandi</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-forest text-white font-display font-bold text-sm hover:bg-forest-light transition-all">Masuk Sekarang</button>
+        
+        <div class="pt-3 border-t border-gray-100">
+          <p class="text-[11px] text-center text-gray-500 mb-2">Akses Cepat Presentasi UAS:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="loginAsDemoUser()" class="py-2 px-3 rounded-xl bg-sage-tint text-forest text-xs font-bold hover:bg-sage/20">Demo Pengguna</button>
+            <button type="button" onclick="loginAsDemoAdmin()" class="py-2 px-3 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">Demo Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Lengkap</label>
+          <input type="text" id="reg-nama" required placeholder="Contoh: Rina Maharani" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Email</label>
+          <input type="email" id="reg-email" required placeholder="rina@mahasiswa.ac.id" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nomor WhatsApp</label>
+          <input type="tel" id="reg-wa" required placeholder="081234567890" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kata Sandi</label>
+          <input type="password" id="reg-password" required placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-gray-200 focus:border-forest focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-forest text-white font-display font-bold text-sm hover:bg-forest-light transition-all">Buat Akun SHAREFOOD</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Profil Pengguna -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative animate-fade-in">
+      <button onclick="closeProfileModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-cream hover:bg-gray-200 text-gray-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="profile-modal-body">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // --- INITIAL SEED DATA ---
+    const INITIAL_FOODS = [
+      {
+        id: 'FD-101',
+        nama: 'Nasi Box Ayam Bakar Madu & Lalapan',
+        kategori: 'Makanan Berat',
+        foto: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+        deskripsi: 'Sisa konsumsi seminar kampus yang belum tersentuh sama sekali. Kemasan box kardus higienis lengkap dengan sendok, sambal terpisah, dan air mineral.',
+        porsi: 18,
+        porsiAwal: 20,
+        tglBuat: new Date().toISOString().split('T')[0],
+        batasAman: new Date(Date.now() + 3.5 * 3600 * 1000).toISOString().slice(0, 16), // Urgent < 6 jam
+        lokasi: 'Gedung Rektorat Lt. 1, Jl. Jenderal Sudirman',
+        donatur: 'BEM Fakultas Ilmu Komputer',
+        wa: '6281234567890',
+        catatan: 'Silakan langsung menuju meja resepsionis sebelum pukul 17.00 WIB.',
+        status: 'Tersedia',
+        createdAt: Date.now() - 3600000
+      },
+      {
+        id: 'FD-102',
+        nama: 'Aneka Roti Manis & Croissant Bakery',
+        kategori: 'Roti & Kue',
+        foto: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
+        deskripsi: 'Roti produksi pagi hari dari toko roti lokal (rasa cokelat, keju, dan croissant mentega). Masih empuk dan dikemas plastik satuan.',
+        porsi: 25,
+        porsiAwal: 25,
+        tglBuat: new Date().toISOString().split('T')[0],
+        batasAman: new Date(Date.now() + 18 * 3600 * 1000).toISOString().slice(0, 16),
+        lokasi: 'Dapur Roti Sahabat, Jl. Ahmad Yani No. 12',
+        donatur: 'Ibu Ratna (Sahabat Bakery)',
+        wa: '6282198765432',
+        catatan: 'Cocok untuk sarapan anak-anak panti atau keluarga.',
+        status: 'Tersedia',
+        createdAt: Date.now() - 7200000
+      },
+      {
+        id: 'FD-103',
+        nama: 'Paket Buah Pisang Raja & Jeruk Manis',
+        kategori: 'Buah & Sayur',
+        foto: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80',
+        deskripsi: 'Buah segar panen kebun sendiri dalam kondisi matang sempurna. Sudah dicuci bersih dan dikemas dalam kantong ramah lingkungan.',
+        porsi: 12,
+        porsiAwal: 15,
+        tglBuat: new Date().toISOString().split('T')[0],
+        batasAman: new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 16),
+        lokasi: 'Perumahan Griya Asri Blok C4',
+        donatur: 'Keluarga Pak Hendra',
+        wa: '6285711223344',
+        catatan: 'Hubungi via WA jika sudah di depan gerbang perumahan.',
+        status: 'Tersedia',
+        createdAt: Date.now() - 10800000
+      },
+      {
+        id: 'FD-104',
+        nama: 'Sayur Sop Daging & Perkedel Kentang',
+        kategori: 'Makanan Berat',
+        foto: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80',
+        deskripsi: 'Masakan rumahan baru matang siang ini, porsi berlebih dari acara syukuran keluarga. Kuah dipisah agar tetap segar.',
+        porsi: 10,
+        porsiAwal: 10,
+        tglBuat: new Date().toISOString().split('T')[0],
+        batasAman: new Date(Date.now() + 4.5 * 3600 * 1000).toISOString().slice(0, 16), // Urgent < 6 jam
+        lokasi: 'Jl. Melati No. 88, Kelurahan Fajaresuk',
+        donatur: 'Ibu Siti Aminah',
+        wa: '6281344556677',
+        catatan: 'Disarankan membawa wadah/rantang sendiri jika memungkinkan.',
+        status: 'Tersedia',
+        createdAt: Date.now() - 1800000
+      },
+      {
+        id: 'FD-105',
+        nama: 'Paket Nasi Rendang Daging Sapi',
+        kategori: 'Makanan Berat',
+        foto: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80',
+        deskripsi: 'Donasi Jumat Berkah dari Rumah Makan Padang Sederhana. Sudah dipesan oleh koordinator relawan untuk dibagikan.',
+        porsi: 0,
+        porsiAwal: 30,
+        tglBuat: new Date().toISOString().split('T')[0],
+        batasAman: new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 16),
+        lokasi: 'Jl. Lintas Barat Sumatera No. 21',
+        donatur: 'RM Minang Jaya',
+        wa: '6281999887766',
+        catatan: 'Sudah diklaim seluruhnya.',
+        status: 'Dipesan',
+        createdAt: Date.now() - 14400000
+      }
+    ];
+
+    const INITIAL_USERS = [
+      { id: 'USR-01', nama: 'Ahmad Fauzi (Mahasiswa SI)', email: 'fauzi@sharefood.id', wa: '6281234567890', role: 'user' },
+      { id: 'USR-02', nama: 'Admin Utama SHAREFOOD', email: 'admin@sharefood.id', wa: '628111222333', role: 'admin' },
+      { id: 'USR-03', nama: 'Ibu Ratna (Sahabat Bakery)', email: 'ratna@bakery.id', wa: '6282198765432', role: 'user' }
+    ];
+
+    const INITIAL_REQUESTS = [
+      {
+        id: 'REQ-501',
+        foodId: 'FD-105',
+        foodNama: 'Paket Nasi Rendang Daging Sapi',
+        pemohon: 'Komunitas Relawan Peduli',
+        wa: '6285678901234',
+        porsi: 30,
+        alasan: 'Dibagikan kepada pekerja kebersihan dan tukang becak di sekitar pasar.',
+        lokasi: 'Jl. Lintas Barat Sumatera No. 21',
+        status: 'Dipesan',
+        waktu: 'Hari ini, 11:30 WIB'
+      }
+    ];
+
+    const INITIAL_NOTIFS = [
+      { id: 1, title: 'Food Rescue Prioritas!', desc: 'Nasi Box Ayam Bakar Madu perlu diselamatkan sebelum pukul 17.00 WIB.', time: 'Baru saja', unread: true },
+      { id: 2, title: 'Donasi Baru Tersedia', desc: 'Ibu Siti Aminah membagikan 10 porsi Sayur Sop Daging.', time: '30 menit lalu', unread: true },
+      { id: 3, title: 'Selamat Datang di SHAREFOOD', desc: 'Mari kurangi limbah makanan dan tebar kebaikan bersama.', time: 'Hari ini', unread: false }
+    ];
+
+    // --- APPLICATION STATE ---
+    let state = {
+      foods: JSON.parse(localStorage.getItem('sf_foods')) || INITIAL_FOODS,
+      users: JSON.parse(localStorage.getItem('sf_users')) || INITIAL_USERS,
+      requests: JSON.parse(localStorage.getItem('sf_requests')) || INITIAL_REQUESTS,
+      notifs: JSON.parse(localStorage.getItem('sf_notifs')) || INITIAL_NOTIFS,
+      currentUser: JSON.parse(localStorage.getItem('sf_current_user')) || INITIAL_USERS[0],
+      activeView: 'beranda',
+      selectedCategory: 'Semua',
+      historyTab: 'donasi',
+      uploadedPhotoDataUrl: ''
+    };
+
+    function saveState() {
+      localStorage.setItem('sf_foods', JSON.stringify(state.foods));
+      localStorage.setItem('sf_users', JSON.stringify(state.users));
+      localStorage.setItem('sf_requests', JSON.stringify(state.requests));
+      localStorage.setItem('sf_notifs', JSON.stringify(state.notifs));
+      localStorage.setItem('sf_current_user', JSON.stringify(state.currentUser));
+    }
+
+    // --- NAVIGATION & ROUTING ---
+    function navigateTo(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Update Desktop Nav Active State
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-forest', 'text-white');
+          btn.classList.remove('text-gray-700', 'hover:bg-sage-tint');
+        } else {
+          btn.classList.remove('bg-forest', 'text-white');
+          btn.classList.add('text-gray-700', 'hover:bg-sage-tint');
+        }
+      });
+
+      // Refresh view-specific content
+      if (viewName === 'beranda') renderHome();
+      if (viewName === 'jelajahi') renderExploreFoods();
+      if (viewName === 'donasi') initDonateFormDefaults();
+      if (viewName === 'permintaan') populateRequestFoodDropdown();
+      if (viewName === 'rescue') renderFoodRescue();
+      if (viewName === 'riwayat') renderHistory();
+      if (viewName === 'admin') renderAdminDashboard();
+
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // --- HELPER FUNCTIONS ---
+    function formatRemainingTime(batasAmanStr) {
+      const diffMs = new Date(batasAmanStr) - new Date();
+      if (diffMs <= 0) return { label: 'Melewati Batas', urgent: true, expired: true };
+      const hours = Math.floor(diffMs / (1000 * 60 * 60));
+      const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+      if (hours < 6) {
+        return { label: `Sisa ${hours}j ${mins}m lagi`, urgent: true, expired: false };
+      }
+      return { label: `Aman s/d ${new Date(batasAmanStr).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`, urgent: false, expired: false };
+    }
+
+    function getStatusBadgeHTML(status) {
+      if (status === 'Tersedia') {
+        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Tersedia</span>`;
+      } else if (status === 'Dipesan') {
+        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Dipesan</span>`;
+      }
+      return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-700 border border-gray-300">Selesai</span>`;
+    }
+
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'error' ? 'bg-red-600' : type === 'warning' ? 'bg-amber-600' : 'bg-forest';
+      toast.className = `${bgColor} text-white p-4 rounded-2xl shadow-xl pointer-events-auto flex items-start gap-3 animate-fade-in`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+        <div class="text-xs sm:text-sm">
+          <p class="font-display font-bold">${title}</p>
+          <p class="text-white/90 text-xs mt-0.5">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.remove();
+      }, 4200);
+    }
+
+    // --- FOOD CARD COMPONENT ---
+    function createFoodCardHTML(food, isRescueMode = false) {
+      const timeInfo = formatRemainingTime(food.batasAman);
+      const isAvailable = food.status === 'Tersedia' && food.porsi > 0;
+
+      return `
+        <div class="bg-white rounded-3xl overflow-hidden border border-sage-soft/25 shadow-sm card-hover flex flex-col justify-between">
+          <div>
+            <div class="relative h-52 bg-cream overflow-hidden">
+              <img
+                src="${food.foto}"
+                alt="${food.nama}"
+                onerror="this.src='https://placehold.co/600x400/52796F/FFFFFF?text=SHAREFOOD'"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                ${getStatusBadgeHTML(food.status)}
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur text-forest shadow-sm">${food.kategori}</span>
+              </div>
+              ${timeInfo.urgent && isAvailable ? `
+                <div class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center gap-1 shadow">
+                  <i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i>
+                  <span>${timeInfo.label}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 space-y-3">
+              <div class="flex justify-between items-start gap-2">
+                <h3 class="font-display font-bold text-lg text-forest line-clamp-1">${food.nama}</h3>
+              </div>
+              <p class="text-xs text-gray-600 line-clamp-2 leading-relaxed">${food.deskripsi}</p>
+
+              <div class="pt-2 space-y-1.5 text-xs text-gray-600 border-t border-gray-100">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 font-medium text-forest">
+                    <i data-lucide="utensils" class="w-3.5 h-3.5 text-sage"></i>
+                    <span>Sisa Porsi:</span>
+                  </span>
+                  <span class="font-bold text-forest">${food.porsi} Porsi</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-sage"></i>
+                    <span>Batas Konsumsi:</span>
+                  </span>
+                  <span class="font-semibold ${timeInfo.urgent ? 'text-amber-700' : 'text-gray-700'}">${timeInfo.label}</span>
+                </div>
+                <div class="flex items-start gap-1.5 pt-0.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sage shrink-0 mt-0.5"></i>
+                  <span class="line-clamp-1">${food.lokasi}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5 pt-2 flex items-center gap-2.5">
+            <button onclick="openFoodDetail('${food.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-cream hover:bg-sage-tint text-forest font-display font-bold text-xs transition-colors">
+              Detail Makanan
+            </button>
+            ${isAvailable ? `
+              <button onclick="quickClaimFood('${food.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-forest hover:bg-forest-light text-white font-display font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+                <span>${isRescueMode ? 'Selamatkan' : 'Minta Porsi'}</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : `
+              <button disabled class="flex-1 py-2.5 px-3 rounded-xl bg-gray-100 text-gray-400 font-display font-bold text-xs cursor-not-allowed">
+                Tidak Tersedia
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 1. RENDER HOME ---
+    function renderHome() {
+      const totalDonasi = state.foods.length;
+      const totalPorsi = state.foods.reduce((acc, f) => acc + Number(f.porsiAwal || f.porsi), 0);
+      const totalUsers = state.users.length + 124; // Komunitas aktif
+      const co2Saved = Math.round(totalPorsi * 0.65);
+
+      document.getElementById('stat-total-donasi').textContent = totalDonasi;
+      document.getElementById('stat-porsi-tersalurkan').textContent = totalPorsi;
+      document.getElementById('stat-pengguna').textContent = totalUsers;
+      document.getElementById('stat-co2').textContent = `${co2Saved} kg`;
+      document.getElementById('hero-impact-text').textContent = `+${totalPorsi} Porsi Terselamatkan`;
+
+      const latestFoods = state.foods.slice(0, 3);
+      document.getElementById('home-latest-foods').innerHTML = latestFoods.map(f => createFoodCardHTML(f)).join('');
+      updateRescueBadge();
+    }
+
+    // --- 2. RENDER EXPLORE FOODS ---
+    function setCategoryFilter(cat) {
+      state.selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('bg-forest', 'text-white');
+          btn.classList.remove('bg-cream', 'text-gray-700');
+        } else {
+          btn.classList.remove('bg-forest', 'text-white');
+          btn.classList.add('bg-cream', 'text-gray-700');
+        }
+      });
+      renderExploreFoods();
+    }
+
+    function renderExploreFoods() {
+      const query = (document.getElementById('search-food-input')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('filter-status-select')?.value || 'Semua';
+      const sortBy = document.getElementById('sort-food-select')?.value || 'newest';
+
+      let filtered = state.foods.filter(f => {
+        const matchQuery = f.nama.toLowerCase().includes(query) || f.lokasi.toLowerCase().includes(query) || f.donatur.toLowerCase().includes(query);
+        const matchCat = state.selectedCategory === 'Semua' || f.kategori === state.selectedCategory;
+        const matchStatus = statusFilter === 'Semua' || f.status === statusFilter;
+        return matchQuery && matchCat && matchStatus;
+      });
+
+      if (sortBy === 'urgent') {
+        filtered.sort((a, b) => new Date(a.batasAman) - new Date(b.batasAman));
+      } else if (sortBy === 'portions') {
+        filtered.sort((a, b) => b.porsi - a.porsi);
+      } else {
+        filtered.sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      const grid = document.getElementById('explore-food-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-sage-soft/25">
+            <i data-lucide="search-x" class="w-12 h-12 text-sage mx-auto mb-3"></i>
+            <h3 class="font-display font-bold text-lg text-forest">Makanan Tidak Ditemukan</h3>
+            <p class="text-sm text-gray-500 mt-1">Coba ubah kata kunci pencarian atau filter kategori Anda.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = filtered.map(f => createFoodCardHTML(f)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // --- DETAIL MODAL ---
+    function openFoodDetail(foodId) {
+      const food = state.foods.find(f => f.id === foodId);
+      if (!food) return;
+      const timeInfo = formatRemainingTime(food.batasAman);
+      const isAvailable = food.status === 'Tersedia' && food.porsi > 0;
+      const waClean = food.wa.replace(/[^0-9]/g, '');
+      const waLink = `https://wa.me/${waClean}?text=${encodeURIComponent(`Halo ${food.donatur}, saya melihat donasi "${food.nama}" di aplikasi SHAREFOOD. Apakah masih tersedia untuk diambil?`)}`;
+
+      document.getElementById('food-detail-content').innerHTML = `
+        <div class="relative h-64 sm:h-72 bg-cream">
+          <img src="${food.foto}" alt="${food.nama}" onerror="this.src='https://placehold.co/800x500/52796F/FFFFFF?text=SHAREFOOD'" class="w-full h-full object-cover" />
+          <button onclick="closeFoodDetail()" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/90 text-gray-800 hover:bg-white shadow-md">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          <div class="absolute bottom-4 left-4 flex gap-2">
+            ${getStatusBadgeHTML(food.status)}
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest text-white">${food.kategori}</span>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-forest">${food.nama}</h2>
+            <p class="text-xs text-gray-500 mt-1">Didonasikan oleh <strong>${food.donatur}</strong> • ID: ${food.id}</p>
+          </div>
+
+          <p class="text-sm text-gray-700 leading-relaxed bg-cream p-4 rounded-2xl">${food.deskripsi}</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl border border-gray-200">
+              <span class="text-gray-500 block">Jumlah Porsi Tersedia</span>
+              <span class="font-display font-extrabold text-base text-forest">${food.porsi} Porsi</span>
+            </div>
+            <div class="p-3.5 rounded-2xl border border-gray-200">
+              <span class="text-gray-500 block">Batas Aman Konsumsi</span>
+              <span class="font-display font-bold text-sm text-amber-700">${timeInfo.label}</span>
+            </div>
+            <div class="p-3.5 rounded-2xl border border-gray-200">
+              <span class="text-gray-500 block">Tanggal Dibuat</span>
+              <span class="font-bold text-gray-800">${food.tglBuat}</span>
+            </div>
+            <div class="p-3.5 rounded-2xl border border-gray-200">
+              <span class="text-gray-500 block">Kontak WhatsApp Donatur</span>
+              <span class="font-bold text-forest">+${waClean}</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <p class="font-bold text-gray-700 uppercase">Lokasi Pengambilan:</p>
+            <p class="text-gray-700 flex items-center gap-2 bg-sage-tint/50 p-3 rounded-xl">
+              <i data-lucide="map-pin" class="w-4 h-4 text-forest shrink-0"></i>
+              <span>${food.lokasi}</span>
+            </p>
+          </div>
+
+          ${food.catatan ? `
+            <div class="text-xs bg-amber-50 border border-amber-200/70 text-amber-900 p-3.5 rounded-xl">
+              <strong>Catatan Donatur:</strong> ${food.catatan}
+            </div>
+          ` : ''}
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="${waLink}" target="_blank" rel="noopener" class="flex-1 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm text-center flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Hubungi Donatur (WA)</span>
+            </a>
+            ${isAvailable ? `
+              <button onclick="closeFoodDetail(); quickClaimFood('${food.id}')" class="flex-1 py-3.5 px-4 rounded-xl bg-forest hover:bg-forest-light text-white font-display font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="hand-heart" class="w-4 h-4"></i>
+                <span>Ajukan Permintaan</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('food-detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeFoodDetail() {
+      document.getElementById('food-detail-modal').classList.add('hidden');
+    }
+
+    // --- 3. DONATE FOOD FORM ---
+    function initDonateFormDefaults() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('food-tgl-buat').value = today;
+      const defaultDeadline = new Date(Date.now() + 6 * 3600 * 1000).toISOString().slice(0, 16);
+      document.getElementById('food-batas-aman').value = defaultDeadline;
+
+      if (state.currentUser) {
+        document.getElementById('donatur-nama').value = state.currentUser.nama;
+        document.getElementById('donatur-wa').value = state.currentUser.wa;
+      }
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.uploadedPhotoDataUrl = e.target.result;
+        document.getElementById('donate-photo-preview').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePresetPhotoChange(url) {
+      state.uploadedPhotoDataUrl = '';
+      document.getElementById('donate-photo-preview').src = url;
+    }
+
+    function handleDonateSubmit(e) {
+      e.preventDefault();
+      // Validation
+      const namaDonatur = document.getElementById('donatur-nama').value.trim();
+      const wa = document.getElementById('donatur-wa').value.trim();
+      const namaFood = document.getElementById('food-nama').value.trim();
+      const kategori = document.getElementById('food-kategori').value;
+      const deskripsi = document.getElementById('food-deskripsi').value.trim();
+      const porsi = parseInt(document.getElementById('food-porsi').value, 10);
+      const tglBuat = document.getElementById('food-tgl-buat').value;
+      const batasAman = document.getElementById('food-batas-aman').value;
+      const lokasi = document.getElementById('food-lokasi').value.trim();
+      const catatan = document.getElementById('food-catatan').value.trim();
+      const pledge = document.getElementById('food-pledge').checked;
+
+      let valid = true;
+      const toggleErr = (id, show) => {
+        document.getElementById(id).classList.toggle('hidden', !show);
+        if (show) valid = false;
+      };
+
+      toggleErr('err-donatur-nama', namaDonatur.length < 2);
+      toggleErr('err-donatur-wa', !/^[0-9+]{10,15}$/.test(wa.replace(/\s+/g, '')));
+      toggleErr('err-food-nama', namaFood.length < 3);
+      toggleErr('err-food-kategori', !kategori);
+      toggleErr('err-food-deskripsi', deskripsi.length < 10);
+      toggleErr('err-food-porsi', isNaN(porsi) || porsi < 1);
+      toggleErr('err-food-tgl-buat', !tglBuat);
+      toggleErr('err-food-batas-aman', !batasAman);
+      toggleErr('err-food-lokasi', lokasi.length < 5);
+      toggleErr('err-food-pledge', !pledge);
+
+      if (!valid) {
+        showToast('Formulir Belum Lengkap', 'Mohon periksa kembali kolom yang ditandai merah.', 'error');
+        return;
+      }
+
+      const photoUrl = state.uploadedPhotoDataUrl || document.getElementById('food-foto-preset').value;
+      const formattedWa = wa.startsWith('0') ? '62' + wa.slice(1) : wa.replace('+', '');
+
+      const newFood = {
+        id: 'FD-' + Math.floor(106 + Math.random() * 890),
+        nama: namaFood,
+        kategori,
+        foto: photoUrl,
+        deskripsi,
+        porsi,
+        porsiAwal: porsi,
+        tglBuat,
+        batasAman,
+        lokasi,
+        donatur: namaDonatur,
+        wa: formattedWa,
+        catatan,
+        status: 'Tersedia',
+        createdAt: Date.now()
+      };
+
+      state.foods.unshift(newFood);
+      addNotification('Donasi Berhasil Dipublikasikan', `${namaFood} (${porsi} porsi) kini tersedia untuk warga.`);
+      saveState();
+
+      document.getElementById('donate-form').reset();
+      state.uploadedPhotoDataUrl = '';
+      showToast('Donasi Berhasil!', `${namaFood} telah ditambahkan ke daftar makanan.`);
+      navigateTo('jelajahi');
+    }
+
+    // --- 4. REQUEST FOOD FORM ---
+    function quickClaimFood(foodId) {
+      navigateTo('permintaan');
+      setTimeout(() => {
+        const select = document.getElementById('req-food-select');
+        select.value = foodId;
+        updateSelectedFoodInfo();
+      }, 50);
+    }
+
+    function populateRequestFoodDropdown() {
+      const select = document.getElementById('req-food-select');
+      const availableFoods = state.foods.filter(f => f.status === 'Tersedia' && f.porsi > 0);
+      select.innerHTML = `<option value="">-- Pilih Makanan yang Tersedia (${availableFoods.length}) --</option>` +
+        availableFoods.map(f => `<option value="${f.id}">${f.nama} (Tersedia: ${f.porsi} Porsi – ${f.lokasi})</option>`).join('');
+
+      if (state.currentUser) {
+        document.getElementById('req-nama').value = state.currentUser.nama;
+        document.getElementById('req-wa').value = state.currentUser.wa;
+      }
+      updateSelectedFoodInfo();
+    }
+
+    function updateSelectedFoodInfo() {
+      const foodId = document.getElementById('req-food-select').value;
+      const box = document.getElementById('req-food-preview-box');
+      const food = state.foods.find(f => f.id === foodId);
+      if (!food) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div>
+          <p class="font-bold">${food.nama}</p>
+          <p class="text-[11px] text-gray-600">Titik Ambil: ${food.lokasi}</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-forest text-white font-bold">Maks: ${food.porsi} Porsi</span>
+      `;
+      document.getElementById('req-lokasi').value = food.lokasi;
+      document.getElementById('req-porsi').max = food.porsi;
+    }
+
+    function handleRequestSubmit(e) {
+      e.preventDefault();
+      const pemohon = document.getElementById('req-nama').value.trim();
+      const wa = document.getElementById('req-wa').value.trim();
+      const foodId = document.getElementById('req-food-select').value;
+      const porsiDiminta = parseInt(document.getElementById('req-porsi').value, 10);
+      const lokasi = document.getElementById('req-lokasi').value.trim();
+      const alasan = document.getElementById('req-alasan').value.trim();
+
+      const food = state.foods.find(f => f.id === foodId);
+      let valid = true;
+
+      const toggleErr = (id, show) => {
+        document.getElementById(id).classList.toggle('hidden', !show);
+        if (show) valid = false;
+      };
+
+      toggleErr('err-req-nama', pemohon.length < 2);
+      toggleErr('err-req-wa', !/^[0-9+]{10,15}$/.test(wa.replace(/\s+/g, '')));
+      toggleErr('err-req-food', !food);
+      toggleErr('err-req-porsi', !food || isNaN(porsiDiminta) || porsiDiminta < 1 || porsiDiminta > food.porsi);
+      toggleErr('err-req-lokasi', lokasi.length < 4);
+      toggleErr('err-req-alasan', alasan.length < 5);
+
+      if (!valid) {
+        showToast('Validasi Gagal', 'Periksa kembali jumlah porsi dan kelengkapan formulir.', 'error');
+        return;
+      }
+
+      // Update food portions & status
+      food.porsi -= porsiDiminta;
+      if (food.porsi <= 0) {
+        food.porsi = 0;
+        food.status = 'Dipesan';
+      }
+
+      const newReq = {
+        id: 'REQ-' + Math.floor(502 + Math.random() * 490),
+        foodId: food.id,
+        foodNama: food.nama,
+        pemohon,
+        wa,
+        porsi: porsiDiminta,
+        alasan,
+        lokasi,
+        status: 'Dipesan',
+        waktu: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+      };
+
+      state.requests.unshift(newReq);
+      addNotification('Permintaan Makanan Terkirim', `${pemohon} mengklaim ${porsiDiminta} porsi ${food.nama}.`);
+      saveState();
+
+      document.getElementById('request-form').reset();
+      showToast('Permintaan Berhasil!', `Klaim ${porsiDiminta} porsi ${food.nama} berhasil dicatat.`);
+      navigateTo('riwayat');
+      switchHistoryTab('permintaan');
+    }
+
+    // --- 5. RENDER FOOD RESCUE ---
+    function updateRescueBadge() {
+      const urgentFoods = state.foods.filter(f => {
+        const info = formatRemainingTime(f.batasAman);
+        return f.status === 'Tersedia' && f.porsi > 0 && info.urgent;
+      });
+      const badge = document.getElementById('rescue-badge-nav');
+      if (badge) badge.textContent = urgentFoods.length;
+      return urgentFoods;
+    }
+
+    function renderFoodRescue() {
+      const urgentFoods = updateRescueBadge();
+      document.getElementById('rescue-count-stat').textContent = `${urgentFoods.length} Item`;
+      const totalUrgentPortions = urgentFoods.reduce((acc, f) => acc + f.porsi, 0);
+      document.getElementById('rescue-co2-stat').textContent = `${(totalUrgentPortions * 0.7).toFixed(1)} kg CO₂e`;
+
+      const grid = document.getElementById('rescue-food-grid');
+      if (urgentFoods.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-sage-soft/25">
+            <i data-lucide="sparkles" class="w-12 h-12 text-emerald-600 mx-auto mb-3"></i>
+            <h3 class="font-display font-bold text-lg text-forest">Semua Makanan Prioritas Telah Terselamatkan!</h3>
+            <p class="text-sm text-gray-500 mt-1">Lihat daftar makanan reguler lainnya di menu Jelajahi Makanan.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = urgentFoods.map(f => createFoodCardHTML(f, true)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // --- 6. RENDER HISTORY ---
+    function switchHistoryTab(tab) {
+      state.historyTab = tab;
+      const btnDonasi = document.getElementById('tab-hist-donasi');
+      const btnPermintaan = document.getElementById('tab-hist-permintaan');
+      const panelDonasi = document.getElementById('history-donasi-panel');
+      const panelPermintaan = document.getElementById('history-permintaan-panel');
+
+      if (tab === 'donasi') {
+        btnDonasi.classList.add('bg-forest', 'text-white');
+        btnDonasi.classList.remove('text-gray-600');
+        btnPermintaan.classList.remove('bg-forest', 'text-white');
+        btnPermintaan.classList.add('text-gray-600');
+        panelDonasi.classList.remove('hidden');
+        panelPermintaan.classList.add('hidden');
+      } else {
+        btnPermintaan.classList.add('bg-forest', 'text-white');
+        btnPermintaan.classList.remove('text-gray-600');
+        btnDonasi.classList.remove('bg-forest', 'text-white');
+        btnDonasi.classList.add('text-gray-600');
+        panelPermintaan.classList.remove('hidden');
+        panelDonasi.classList.add('hidden');
+      }
+    }
+
+    function markDonationComplete(foodId) {
+      const food = state.foods.find(f => f.id === foodId);
+      if (food) {
+        food.status = 'Selesai';
+        food.porsi = 0;
+        addNotification('Donasi Selesai Disalurkan', `Status "${food.nama}" telah diperbarui menjadi Selesai.`);
+        saveState();
+        renderHistory();
+        showToast('Status Diperbarui', 'Terima kasih! Donasi makanan ditandai Selesai.');
+      }
+    }
+
+    function markRequestComplete(reqId) {
+      const req = state.requests.find(r => r.id === reqId);
+      if (req) {
+        req.status = 'Selesai';
+        const food = state.foods.find(f => f.id === req.foodId);
+        if (food && food.porsi === 0) food.status = 'Selesai';
+        saveState();
+        renderHistory();
+        showToast('Pengambilan Selesai', 'Terima kasih telah mengonfirmasi penerimaan makanan.');
+      }
+    }
+
+    function renderHistory() {
+      const donasiPanel = document.getElementById('history-donasi-panel');
+      donasiPanel.innerHTML = state.foods.map(f => `
+        <div class="bg-white p-5 rounded-2xl border border-sage-soft/25 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <img src="${f.foto}" alt="${f.nama}" onerror="this.src='https://placehold.co/200x200/52796F/FFFFFF?text=Food'" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display font-bold text-forest text-base">${f.nama}</h3>
+                ${getStatusBadgeHTML(f.status)}
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Donatur: ${f.donatur} • Sisa: <strong>${f.porsi}/${f.porsiAwal || f.porsi} Porsi</strong></p>
+              <p class="text-xs text-gray-500">Lokasi: ${f.lokasi}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            ${f.status !== 'Selesai' ? `
+              <button onclick="markDonationComplete('${f.id}')" class="px-4 py-2 rounded-xl bg-sage-tint hover:bg-forest hover:text-white text-forest text-xs font-bold transition-colors">
+                Tandai Selesai
+              </button>
+            ` : `
+              <span class="text-xs font-semibold text-gray-400 flex items-center gap-1">
+                <i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i> Tersalurkan
+              </span>
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      const reqPanel = document.getElementById('history-permintaan-panel');
+      if (state.requests.length === 0) {
+        reqPanel.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-sm text-gray-500">Belum ada riwayat permintaan makanan.</div>`;
+      } else {
+        reqPanel.innerHTML = state.requests.map(r => `
+          <div class="bg-white p-5 rounded-2xl border border-sage-soft/25 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-sage">${r.id}</span>
+                <h3 class="font-display font-bold text-forest text-base">${r.foodNama} (${r.porsi} Porsi)</h3>
+                ${getStatusBadgeHTML(r.status)}
+              </div>
+              <p class="text-xs text-gray-600">Pemohon: <strong>${r.pemohon}</strong> • ${r.waktu}</p>
+              <p class="text-xs text-gray-500">Alasan: "${r.alasan}"</p>
+            </div>
+            <div class="self-end sm:self-center">
+              ${r.status !== 'Selesai' ? `
+                <button onclick="markRequestComplete('${r.id}')" class="px-4 py-2 rounded-xl bg-forest text-white hover:bg-forest-light text-xs font-bold transition-colors">
+                  Konfirmasi Diterima
+                </button>
+              ` : `
+                <span class="text-xs font-bold text-emerald-700">Diterima & Selesai</span>
+              `}
+            </div>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // --- 8. ADMIN DASHBOARD ---
+    function renderAdminDashboard() {
+      document.getElementById('admin-food-count').textContent = `${state.foods.length} Data Makanan`;
+      document.getElementById('admin-food-tbody').innerHTML = state.foods.map(f => `
+        <tr class="hover:bg-cream/50">
+          <td class="py-3.5 px-4 font-semibold text-forest">${f.nama}<span class="block text-[11px] font-normal text-gray-500">${f.kategori}</span></td>
+          <td class="py-3.5 px-4 text-xs">${f.donatur}<span class="block text-gray-500">+${f.wa}</span></td>
+          <td class="py-3.5 px-4 font-bold">${f.porsi}</td>
+          <td class="py-3.5 px-4 text-xs max-w-xs truncate">${f.lokasi}</td>
+          <td class="py-3.5 px-4">
+            <select onchange="adminUpdateFoodStatus('${f.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-bold bg-white">
+              <option value="Tersedia" ${f.status === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
+              <option value="Dipesan" ${f.status === 'Dipesan' ? 'selected' : ''}>Dipesan</option>
+              <option value="Selesai" ${f.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+            </select>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="adminDeleteFood('${f.id}')" class="p-2 rounded-lg text-red-600 hover:bg-red-50" title="Hapus Data">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-user-count').textContent = `${state.users.length} Pengguna`;
+      document.getElementById('admin-user-tbody').innerHTML = state.users.map(u => `
+        <tr class="hover:bg-cream/50">
+          <td class="py-3.5 px-4 font-semibold text-gray-800">${u.nama}</td>
+          <td class="py-3.5 px-4 text-xs text-gray-600">${u.email}</td>
+          <td class="py-3.5 px-4 text-xs">+${u.wa}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-sage-tint text-forest'}">${u.role}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="adminToggleUserRole('${u.id}')" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-sage-tint text-forest text-xs font-bold">
+              Ubah Role
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function adminUpdateFoodStatus(foodId, newStatus) {
+      const food = state.foods.find(f => f.id === foodId);
+      if (food) {
+        food.status = newStatus;
+        if (newStatus === 'Selesai') food.porsi = 0;
+        saveState();
+        showToast('Admin Update', `Status ${food.nama} diubah menjadi ${newStatus}.`);
+      }
+    }
+
+    function adminDeleteFood(foodId) {
+      state.foods = state.foods.filter(f => f.id !== foodId);
+      saveState();
+      renderAdminDashboard();
+      showToast('Data Dihapus', 'Entri makanan berhasil dihapus dari sistem.', 'warning');
+    }
+
+    function adminToggleUserRole(userId) {
+      const user = state.users.find(u => u.id === userId);
+      if (user) {
+        user.role = user.role === 'admin' ? 'user' : 'admin';
+        saveState();
+        renderAdminDashboard();
+        showToast('Peran Diperbarui', `Role ${user.nama} sekarang adalah ${user.role.toUpperCase()}.`);
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.clear();
+      state.foods = JSON.parse(JSON.stringify(INITIAL_FOODS));
+      state.users = JSON.parse(JSON.stringify(INITIAL_USERS));
+      state.requests = JSON.parse(JSON.stringify(INITIAL_REQUESTS));
+      state.notifs = JSON.parse(JSON.stringify(INITIAL_NOTIFS));
+      state.currentUser = INITIAL_USERS[1];
+      saveState();
+      updateAuthUI();
+      renderAdminDashboard();
+      showToast('Reset Berhasil', 'Seluruh data demo awal telah dipulihkan.');
+    }
+
+    // --- NOTIFICATIONS ---
+    function addNotification(title, desc) {
+      state.notifs.unshift({
+        id: Date.now(),
+        title,
+        desc,
+        time: 'Baru saja',
+        unread: true
+      });
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      const unreadCount = state.notifs.filter(n => n.unread).length;
+      document.getElementById('notif-dot').classList.toggle('hidden', unreadCount === 0);
+
+      list.innerHTML = state.notifs.map(n => `
+        <div class="p-3.5 ${n.unread ? 'bg-sage-tint/40' : 'bg-white'} hover:bg-cream transition-colors">
+          <div class="flex justify-between items-start gap-2">
+            <p class="text-xs font-bold text-forest">${n.title}</p>
+            <span class="text-[10px] text-gray-400 shrink-0">${n.time}</span>
+          </div>
+          <p class="text-xs text-gray-600 mt-1">${n.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleNotifDropdown() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+    }
+
+    function markAllNotifRead() {
+      state.notifs.forEach(n => n.unread = false);
+      saveState();
+      renderNotifications();
+    }
+
+    // --- AUTHENTICATION & USER PROFILE ---
+    function updateAuthUI() {
+      const authArea = document.getElementById('auth-area');
+      const adminBtn = document.getElementById('admin-nav-btn');
+      const mobileAdminBtn = document.getElementById('mobile-admin-btn');
+
+      if (state.currentUser) {
+        const isAdmin = state.currentUser.role === 'admin';
+        adminBtn.classList.toggle('hidden', !isAdmin);
+        adminBtn.classList.toggle('flex', isAdmin);
+        mobileAdminBtn.classList.toggle('hidden', !isAdmin);
+
+        authArea.innerHTML = `
+          <button onclick="openProfileModal()" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-sage-tint/70 hover:bg-sage-tint text-forest transition-colors">
+            <div class="w-7 h-7 rounded-lg bg-forest text-white font-display font-bold text-xs flex items-center justify-center">
+              ${state.currentUser.nama.charAt(0).toUpperCase()}
+            </div>
+            <span class="text-xs font-bold hidden sm:inline max-w-[110px] truncate">${state.currentUser.nama.split(' ')[0]}</span>
+          </button>
+        `;
+      } else {
+        adminBtn.classList.add('hidden');
+        mobileAdminBtn.classList.add('hidden');
+        authArea.innerHTML = `
+          <button onclick="openAuthModal('login')" class="px-4 py-2.5 rounded-xl bg-forest text-white font-display font-bold text-xs hover:bg-forest-light transition-all">
+            Masuk / Daftar
+          </button>
+        `;
+      }
+    }
+
+    function openAuthModal(mode = 'login') {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      switchAuthMode(mode);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function switchAuthMode(mode) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const btnLogin = document.getElementById('btn-mode-login');
+      const btnReg = document.getElementById('btn-mode-register');
+      const title = document.getElementById('auth-modal-title');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        btnLogin.classList.add('bg-forest', 'text-white');
+        btnLogin.classList.remove('text-gray-600');
+        btnReg.classList.remove('bg-forest', 'text-white');
+        btnReg.classList.add('text-gray-600');
+        title.textContent = 'Masuk ke SHAREFOOD';
+      } else {
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        btnReg.classList.add('bg-forest', 'text-white');
+        btnReg.classList.remove('text-gray-600');
+        btnLogin.classList.remove('bg-forest', 'text-white');
+        btnLogin.classList.add('text-gray-600');
+        title.textContent = 'Daftar Akun Baru';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const found = state.users.find(u => u.email.toLowerCase() === email);
+      if (found) {
+        state.currentUser = found;
+      } else {
+        state.currentUser = {
+          id: 'USR-' + Date.now(),
+          nama: email.split('@')[0],
+          email,
+          wa: '6281234567890',
+          role: email.includes('admin') ? 'admin' : 'user'
+        };
+      }
+      saveState();
+      updateAuthUI();
+      closeAuthModal();
+      showToast('Berhasil Masuk', `Selamat datang kembali, ${state.currentUser.nama}!`);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const nama = document.getElementById('reg-nama').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const waRaw = document.getElementById('reg-wa').value.trim();
+      const wa = waRaw.startsWith('0') ? '62' + waRaw.slice(1) : waRaw;
+
+      const newUser = {
+        id: 'USR-' + Math.floor(10 + Math.random() * 90),
+        nama,
+        email,
+        wa,
+        role: 'user'
+      };
+      state.users.push(newUser);
+      state.currentUser = newUser;
+      saveState();
+      updateAuthUI();
+      closeAuthModal();
+      showToast('Pendaftaran Berhasil', `Akun ${nama} siap digunakan untuk berbagi!`);
+    }
+
+    function loginAsDemoUser() {
+      state.currentUser = state.users[0];
+      saveState();
+      updateAuthUI();
+      closeAuthModal();
+      showToast('Mode Pengguna Aktif', `Masuk sebagai ${state.currentUser.nama}`);
+    }
+
+    function loginAsDemoAdmin() {
+      state.currentUser = state.users[1];
+      saveState();
+      updateAuthUI();
+      closeAuthModal();
+      navigateTo('admin');
+      showToast('Mode Admin Aktif', 'Anda memiliki akses penuh ke Dashboard Admin.');
+    }
+
+    function openProfileModal() {
+      if (!state.currentUser) return openAuthModal('login');
+      const u = state.currentUser;
+      document.getElementById('profile-modal-body').innerHTML = `
+        <div class="text-center space-y-3 pb-5 border-b border-gray-100">
+          <div class="w-16 h-16 rounded-2xl bg-forest text-white font-display font-extrabold text-2xl flex items-center justify-center mx-auto shadow-md">
+            ${u.nama.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-xl text-forest">${u.nama}</h3>
+            <p class="text-xs text-gray-500">${u.email} • +${u.wa}</p>
+            <span class="inline-block mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-sage-tint text-forest'}">
+              Akun ${u.role}
+            </span>
+          </div>
+        </div>
+        <div class="py-4 space-y-2.5 text-sm">
+          <button onclick="closeProfileModal(); navigateTo('riwayat')" class="w-full py-3 px-4 rounded-xl bg-cream hover:bg-sage-tint text-forest font-bold text-left flex items-center justify-between">
+            <span>Lihat Riwayat Donasi & Permintaan</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          ${u.role === 'admin' ? `
+            <button onclick="closeProfileModal(); navigateTo('admin')" class="w-full py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-left flex items-center justify-between">
+              <span>Buka Dashboard Admin</span>
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </button>
+          ` : `
+            <button onclick="closeProfileModal(); loginAsDemoAdmin()" class="w-full py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-left flex items-center justify-between">
+              <span>Beralih ke Mode Admin (Demo UAS)</span>
+              <i data-lucide="shield" class="w-4 h-4"></i>
+            </button>
+          `}
+        </div>
+        <button onclick="logoutUser()" class="w-full py-3 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs">
+          Keluar (Logout)
+        </button>
+      `;
+      document.getElementById('profile-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      saveState();
+      updateAuthUI();
+      closeProfileModal();
+      navigateTo('beranda');
+      showToast('Berhasil Keluar', 'Anda telah keluar dari akun.');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const notifDrop = document.getElementById('notif-dropdown');
+      if (notifDrop && !notifDrop.contains(e.target) && !e.target.closest('[aria-label="Notifikasi"]')) {
+        notifDrop.classList.add('hidden');
+      }
+    });
+
+    // --- INITIALIZATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAuthUI();
+      renderNotifications();
+      navigateTo('beranda');
+    });
+  </script>
+</body>
+</html>
